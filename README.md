@@ -72,7 +72,7 @@ op.succeed({ message: 'Connected', collections: 4 });
 
 Operations started from an operation become its children, so one request forms a tree:
 
-```
+```text
 request GET /entities/sam   success  85 ms
 ├─ entity.load              success  12 ms
 └─ entity.save              failed   70 ms
