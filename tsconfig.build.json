@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "paths": {
+      "olo-platform": ["../../dist/packages/olo-platform/index.d.ts"]
+    }
+  }
+}
