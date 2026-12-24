@@ -158,6 +158,17 @@ const startOperation = (
     return toResult(value, core.conversion);
   };
 
+  const levelOf = (outcome: Outcome): Level => {
+    if (outcome === 'success') {
+      try {
+        return core.options.successLevel?.(name) ?? OUTCOME_LEVEL.success;
+      } catch (error) {
+        core.report(error);
+      }
+    }
+    return OUTCOME_LEVEL[outcome];
+  };
+
   const end = (outcome: Outcome, value: unknown, hasResult: boolean): void => {
     if (ended) {
       core.report(new Error(`olo-logger: the operation ${name} was ended twice.`));
@@ -170,7 +181,7 @@ const startOperation = (
       duration,
       ...(hasResult && { result: resultOf(outcome, value) }),
     });
-    write(core, own, ids, options.level ?? OUTCOME_LEVEL[outcome], fields, undefined);
+    write(core, own, ids, options.level ?? levelOf(outcome), fields, undefined);
   };
 
   const classify = (value: unknown): Outcome => {

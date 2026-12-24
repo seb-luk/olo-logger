@@ -283,6 +283,39 @@ describe('operations', () => {
     expect(records[0]).toMatchObject({ level: 'info', outcome: 'failed' });
   });
 
+  describe('successLevel', () => {
+    const successLevel = (operation: string) => (operation.startsWith('db.') ? ('debug' as const) : undefined);
+
+    it('decides about operations that succeed, by their name', () => {
+      const { logger, records } = setup({ successLevel });
+      logger.start('db.query').succeed();
+      logger.start('request').succeed();
+      expect(records.map(({ level }) => level)).toEqual(['debug', 'info']);
+    });
+
+    it('changes neither failures, nor notes, nor events, nor a level of their own', () => {
+      const { logger, records } = setup({ successLevel });
+      logger.start('db.query').fail(new Error('Broken'));
+      logger.start('db.query').reject('Wrong');
+      logger.start('db.query', { level: 'info' }).succeed();
+      logger.start('db.query').info('Note');
+      logger.event('db.connected');
+      expect(records.map(({ level }) => level)).toEqual(['error', 'warn', 'info', 'info', 'info']);
+    });
+
+    it('writes the record at info if it throws, and reports the error', () => {
+      const error = new Error('Broken');
+      const { logger, records, onError } = setup({
+        successLevel: () => {
+          throw error;
+        },
+      });
+      logger.start('db.query').succeed();
+      expect(records).toMatchObject([{ level: 'info', outcome: 'success' }]);
+      expect(onError).toHaveBeenCalledWith(error);
+    });
+  });
+
   it('writes nothing for an operation below the level of every output', () => {
     const { logger, records } = setup({ outputs: [memoryOutput({ level: 'warn' })] });
     logger.start('a').succeed();

@@ -38,6 +38,7 @@ const logger = createLogger({
 | `outputs` | Where records go | required |
 | `converters` | Turn your own types into plain data, see [Converters](#converters) | `[]` |
 | `isRejection` | Decides whether a thrown value means `rejected` instead of `failed` | always `false` |
+| `successLevel` | Returns the level of operations that succeed, by their name, see [Outcomes](#outcomes-and-results) | always `'info'` |
 | `redact` | Names of more fields to hide, see [Redaction](#redaction) | `[]` |
 | `context` | A function that returns attributes for every record | none |
 | `onError` | Called when an output fails. Logging itself never throws. | `console.error` |
@@ -96,6 +97,14 @@ createLogger({ app, outputs, isRejection: (value) => value instanceof Validation
 ```
 
 Set `level` in the options of `run` or `start` to replace the level that follows from the outcome, for example for a health check that is expected to fail during startup.
+
+A request to a server can consist of many operations, such as database queries. With `successLevel`, the app chooses which of them are written at `info` when they succeed:
+
+```ts
+createLogger({ app, outputs, successLevel: (operation) => (operation.startsWith('db.') ? 'debug' : 'info') });
+```
+
+Operations that are rejected or fail keep their level, and so does an operation with a `level` of its own.
 
 ### Name operations
 

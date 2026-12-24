@@ -159,6 +159,11 @@ export interface LoggerOptions {
   converters?: readonly Converter[];
   /** Decides whether a thrown value means `rejected` instead of `failed`. */
   isRejection?: (value: unknown) => boolean;
+  /**
+   * Returns the level of an operation that succeeds, by its name. Without a result, it is `info`. This way, an app can
+   * have one record at `info` for a request, and those of its database queries at `debug`. Failures keep their level.
+   */
+  successLevel?: (operation: string) => Level | undefined;
   /** More names of fields to hide, in addition to the defaults. Upper and lower case don't matter. */
   redact?: readonly string[];
   /** Returns attributes for every record, for example from `AsyncLocalStorage`. */
