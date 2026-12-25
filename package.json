@@ -1,6 +1,6 @@
 {
   "name": "olo-logger",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A small structured logger for server and browser that records operations with an outcome and a result",
   "license": "MIT",
   "author": "Sebastian Luksic",
